@@ -1,64 +1,118 @@
+import Link from "next/link";
 import Image from "next/image";
+import { getProjects, getWritings } from "@/lib/content";
+
+function formatDate(dateStr: string) {
+  return new Date(dateStr).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
 
 export default function Home() {
+  const projects = getProjects();
+  const writings = getWritings();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="min-h-screen bg-parchment">
+      <main className="mx-auto max-w-2xl px-6 py-20">
+        {/* Masthead */}
+        <header className="mb-16">
+          <h1 className="text-4xl font-bold tracking-tight text-ink mb-3">
+            Between Pours
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-lg text-muted italic">
+            A builder&rsquo;s journal — AI-assisted projects and occasional writing.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+        </header>
+
+        {/* Bio */}
+        <section className="mb-16 border-t border-border pt-10">
+          <div className="flex items-center gap-6">
             <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+              src="/avatar.png"
+              alt="Portrait"
+              width={72}
+              height={72}
+              className="rounded-full shrink-0 object-cover"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+            <p className="text-base leading-7 text-ink">
+              I&rsquo;m a commodity trader by day, wine obsessive by habit, and an AI
+              builder by choice. This is where I document what I&rsquo;m making.
+            </p>
+          </div>
+        </section>
+
+        {/* Projects */}
+        <section className="mb-16">
+          <h2 className="text-xs uppercase tracking-widest text-muted mb-8 font-normal">
+            Projects
+          </h2>
+          <ul className="space-y-8">
+            {projects.map((project) => (
+              <li key={project.slug}>
+                <Link
+                  href={`/projects/${project.slug}`}
+                  className="group block"
+                >
+                  <div className="flex items-baseline justify-between gap-4 mb-1">
+                    <span className="text-base font-semibold text-ink group-hover:text-wine transition-colors">
+                      {project.title}
+                    </span>
+                    <span className="text-xs text-muted whitespace-nowrap shrink-0">
+                      {formatDate(project.date)}
+                    </span>
+                  </div>
+                  <p className="text-sm text-muted leading-6 mb-2">
+                    {project.description}
+                  </p>
+                  <div className="flex gap-2 flex-wrap">
+                    {project.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="text-xs text-wine border border-wine/30 px-2 py-0.5 rounded-sm"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Writing */}
+        <section className="mb-20">
+          <h2 className="text-xs uppercase tracking-widest text-muted mb-8 font-normal">
+            Writing
+          </h2>
+          <ul className="space-y-8">
+            {writings.map((post) => (
+              <li key={post.slug}>
+                <Link href={`/writing/${post.slug}`} className="group block">
+                  <div className="flex items-baseline justify-between gap-4 mb-1">
+                    <span className="text-base font-semibold text-ink group-hover:text-wine transition-colors">
+                      {post.title}
+                    </span>
+                    <span className="text-xs text-muted whitespace-nowrap shrink-0">
+                      {formatDate(post.date)}
+                    </span>
+                  </div>
+                  <p className="text-sm text-muted leading-6">
+                    {post.description}
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Footer */}
+        <footer className="border-t border-border pt-8">
+          <p className="text-xs text-muted">betweenpours.co</p>
+        </footer>
       </main>
     </div>
   );
